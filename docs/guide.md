@@ -4,15 +4,21 @@
 
 ## Install and verify
 
-Download `Sift.exe` and `SHA256SUMS.txt` from the same release. The Windows build is unsigned. In PowerShell, open the download folder and run
+Download `Sift-Setup.exe` and `SHA256SUMS.txt` from the same release. For a standalone copy, choose `Sift.exe` and substitute that filename below. Both Windows downloads are unsigned. In PowerShell, open the download folder and run
 
 ```powershell
-Get-FileHash .\Sift.exe -Algorithm SHA256
+Get-FileHash .\Sift-Setup.exe -Algorithm SHA256
 ```
 
 Compare the full hash with the line for `Sift.exe` in the checksum file. If they differ, discard the download and check the release version. A matching checksum confirms the file matches the published bytes. It does not authenticate the publisher.
 
 Close an older running version with its power button before starting the new one. Sift opens a dedicated Edge or Chrome window when available and falls back to your default browser.
+
+The installer adds Sift to the Start menu for your Windows account. The default installation folder is `%LOCALAPPDATA%\Programs\Sift`. Choose a dedicated program folder separate from your library. Changing the program location leaves the library where it is.
+
+## Uninstall
+
+Close Sift with its power button. Open **Windows Settings > Apps > Installed apps > Sift > Uninstall**. Program files and shortcuts are removed. Your searches, references, downloaded photos and preferences stay on disk for reinstallation. To reclaim that space too, export and remove unwanted searches in Sift before uninstalling. If you loaded the optional extension, remove it in your browser.
 
 ## Choose a search scope
 
@@ -48,7 +54,9 @@ The default library is `%LOCALAPPDATA%\FrameScout\Searches`. The folder name pre
 | Keep free in GiB | Stops saving when available space falls below the chosen reserve. |
 | Downloads and interval | Control parallel work and the time between request starts. Increase the interval if a site asks you to slow down. |
 
-The storage list counts original image bytes. Thumbnails, references and the database use additional space. To reclaim space, stop the search, export what you want to keep and verify the export. Open the search selector and choose the trash icon. Deletion removes that search's reference, photos, map and queue. A photo export cannot restore a resumable queue.
+Settings shows the library path and drive usage. The search list initially counts original image bytes. Choose **Measure all files** to include previews, references and database files. This adds up file lengths in each search folder. The drive bar also includes files outside Sift. Measurements can change during active downloads.
+
+To reclaim space, stop the search, export what you want to keep and verify the export. Open the search selector and choose the trash icon. Deletion removes that search's reference, photos, map and queue. A photo export cannot restore a resumable queue.
 
 To put a separate library on a larger drive, start Sift with a different data directory. This leaves existing searches in place.
 
@@ -58,7 +66,7 @@ To put a separate library on a larger drive, start Sift with a different data di
 
 ## Browser extension
 
-1. Download and extract the source ZIP from the same release.
+1. Find the `extension` folder in the Sift installation directory or extract the source ZIP from the same release.
 2. Open `chrome://extensions` or `edge://extensions`. Enable Developer mode, choose **Load unpacked** and select the extracted `extension` folder containing `manifest.json`.
 3. Run Sift on its default port, 8766. Select **Browser** and enter the pairing code in the extension. Keep the code private and pair again after restarting.
 4. Stop the destination search. Open a public page on that site, select visible images in the extension and add them to the saved search. Resume in Sift.

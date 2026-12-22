@@ -31,12 +31,24 @@ Using a separate directory keeps development searches away from your regular lib
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests
 .\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe tools\icons.py
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm Sift.spec
 .\dist\Sift.exe --data-dir .local\packaged --port 19883
 Get-FileHash .\dist\Sift.exe -Algorithm SHA256
 ```
 
 Use synthetic images and mocked website responses for regression tests. Check a fresh library and a restart with saved work. Verify pause, resume, the 90-point boundary, extension past a match, exports and deletion of a disposable search. Confirm the packaged app can load thumbnails and save preferences.
+
+## Windows installer
+
+Edit `static/logo.svg` and rerun `tools/icons.py` before rebuilding. It renders ten ICO sizes and the extension PNGs. Install Inno Setup 6 and place the dependency license notices for the build in `dist\Sift-notices.txt`. With ISCC on your PATH, run
+
+```powershell
+ISCC.exe installer\Sift.iss
+Get-FileHash .\dist\Sift-Setup.exe -Algorithm SHA256
+```
+
+Keep the installer AppId stable for upgrades. Test a per-user install, launch with an isolated library, quit and uninstall. Verify shortcuts and program files are gone and saved searches remain.
 
 ## Contributions
 

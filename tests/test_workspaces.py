@@ -60,6 +60,21 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(res.status_code,expect,res.data[:300])
             return res.get_json() if res.is_json else res.data
 
+    def test_storage_measures_each_workspace_without_reading_photos(self):
+        first = self.lib.default
+        second = self.lib.new(B)
+        api = "/w/"+first.workspace+"/api/"
+        prefs = self.call(api+"preferences")
+        self.assertEqual(prefs["path"],str(self.lib.root))
+        self.assertGreaterEqual(prefs["total"],prefs["free"])
+        before = self.call(api+"storage",{})["sizes"]
+        (first.root/"1.thumb").write_bytes(b"thumbnail")
+        (second.root/"2.png").write_bytes(b"image")
+        after = self.call(api+"storage",{})
+        self.assertFalse(after["partial"])
+        self.assertEqual(after["sizes"][first.workspace],before[first.workspace]+9)
+        self.assertEqual(after["sizes"][second.workspace],before[second.workspace]+5)
+
     def test_concurrent_restart(self):
         one=self.lib.default
         api="/w/"+one.workspace+"/api/"

@@ -1,12 +1,12 @@
-# Sift
+# <img src="static/logo.svg" width="48" height="48" alt=""> Sift
 
 Find the original photo behind a cropped or blurry preview. Give Sift a reference image and a website. It maps public pages, compares the photos on your computer and links each result back to its source.
 
-**[Download Sift for Windows](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift.exe)** · [Release notes and checksums](https://github.com/DevSnipahh/Sift/releases/latest) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
+**[Install Sift for Windows](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift-Setup.exe)** · [Standalone EXE](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift.exe) · [Releases](https://github.com/DevSnipahh/Sift/releases/latest) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
 
 ## Your first search
 
-1. Run `Sift.exe`. No Python installation is needed for the Windows build.
+1. Run `Sift-Setup.exe` and open Sift from Start. You can also run `Sift.exe` directly. Both versions use the same local library.
 2. Drop in a preview, paste a screenshot or choose a file. A free PimEyes result tile works as a reference. Use **Crop** to remove borders, labels or adjacent results.
 3. Enter the website address. Choose **Set limits** for a small trial or **Whole site** for a deeper search. Select **Start scan**.
 4. Open **Matches** and click the large photo to compare details. Use **Open source page** to check the context or **Save photo** to keep the downloaded file.

@@ -74,15 +74,32 @@ function defaults(p){
 }
 $('options').onclick=async()=>{
   try{
-    const {prefs,free,items}=await request('preferences')
+    const {prefs,free,total,path,items}=await request('preferences')
     for(const [name,value] of Object.entries(prefs))form.elements[name][name==='originals'?'checked':'value']=value
-    text('usage',bytes(items.reduce((n,x)=>n+x.bytes,0))+' in original photos · '+bytes(free)+' free')
-    $('storage').replaceChildren(...items.map(x=>{
+    text('location',path)
+    $('drive').max=total
+    $('drive').value=total-free
+    text('usage',bytes(free)+' free of '+bytes(total)+' on this drive')
+    const sum=rows=>rows.reduce((n,x)=>n+x.bytes,0)
+    text('measured',bytes(sum(items))+' in originals. Measure to include previews and databases.')
+    const renderStorage=rows=>$('storage').replaceChildren(...rows.sort((a,b)=>b.bytes-a.bytes).map(x=>{
       const a=make('a',x.url||'New search')
       a.href=workspacePath(x.id)
       a.append(make('strong',bytes(x.bytes)))
       return a
     }))
+    renderStorage(items)
+    $('measure').onclick=async()=>{
+      $('measure').disabled=true
+      text('measured','Measuring saved files…')
+      try{
+        const {sizes,partial}=await request('storage',{})
+        const rows=items.map(x=>({...x,bytes:sizes[x.id]??x.bytes}))
+        renderStorage(rows)
+        text('measured',bytes(sum(rows))+' in saved searches'+(partial?' · Some files were unavailable.':' including previews and databases.'))
+      }catch(e){text('measured',e.message)}
+      finally{$('measure').disabled=false}
+    }
     $('prefs').showModal()
   }catch(e){notify(e.message)}
 }

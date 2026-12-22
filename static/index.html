@@ -204,10 +204,15 @@
 <dialog id="prefs"><div class="row"><h2>Settings</h2><button id="done">Done</button></div>
 <form id="preferences"><h3>New searches</h3><div class="split"><label>Downloads<input type="number" min="1" max="8" name="workers" required></label><label>Interval in seconds<input name="delay" type="number" min=".1" max="30" step=".01" required></label></div>
 <label class="check"><input type="checkbox" name="originals">Prefer the largest image per size group</label>
-<h3>Storage</h3><p id="usage"></p><div class="split"><label>Preview quality<input type="number" name="quality" min="35" max="95" required></label><label>Keep free in GiB<input type="number" name="reserve" min="2" max="500" required></label></div>
+<h3>Storage</h3>
+<p id="location"></p>
+<progress id="drive" aria-label="Drive space used"></progress>
+<p id="usage"></p>
+<div class="split"><label>Preview quality<input type="number" name="quality" min="35" max="95" required></label><label>Keep free in GiB<input type="number" name="reserve" min="2" max="500" required></label></div>
 <p>Lower quality saves space on new thumbnails. Original photos stay unchanged.</p>
 <button class="primary">Save settings</button></form>
-<h3>Saved searches</h3><p>Open a search to review it or use the trash button in the search menu to remove it.</p><div id="storage"></div></dialog>
+<h3>Saved searches</h3><p>Open a search to review it or use the trash button in the search menu to remove it.</p>
+<button id="measure">Measure all files</button><p id="measured" role="status"></p><div id="storage"></div></dialog>
 <template id="trash-icon">
   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6"/></svg>
 </template>

@@ -162,7 +162,36 @@ def create_app(state=None, library=None):
                 atomic(prefpath,prefs)
                 apply_prefs()
         items=[dict(id=s.workspace,url=s.url,bytes=s.job.snapshot()["bytes"] if s.job else 0) for s in library.states()]
-        return jsonify(prefs=prefs,items=items,free=shutil.disk_usage(library.root).free)
+        disk=shutil.disk_usage(library.root)
+        return jsonify(prefs=prefs,items=items,free=disk.free,total=disk.total,path=str(library.root))
+
+    measuring = threading.Lock()
+
+    @app.post("/api/storage")
+    def storage():
+        if not library:
+            abort(404)
+        if not measuring.acquire(blocking=False):
+            abort(409, "Storage measurement already in progress.")
+        try:
+            totals = {}
+            partial = False
+            for search in library.states():
+                size = 0
+                try:
+                    if search.root.resolve().parent != library.root:
+                        partial = True
+                        continue
+                    with os.scandir(search.root) as files:
+                        for item in files:
+                            if item.is_file(follow_symlinks=False):
+                                size += item.stat(follow_symlinks=False).st_size
+                except OSError:
+                    partial = True
+                totals[search.workspace] = size
+            return jsonify(sizes=totals,partial=partial)
+        finally:
+            measuring.release()
 
     @app.get("/api/info")
     def info():

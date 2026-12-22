@@ -38,6 +38,7 @@ exe = EXE(
     a.datas,
     [],
     name='Sift',
+    icon=str(webroot / 'Sift.ico'),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

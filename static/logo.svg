@@ -1,6 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<rect x="1" y="1" width="46" height="46" rx="14" fill="#0071e3"/>
-<g fill="none" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
-<path d="M11 20V14Q11 11 14 11H20M28 11H34Q37 11 37 14V20M11 28V34Q11 37 14 37H20"/>
-<circle cx="23" cy="23" r="7.5"/><path d="M29 29L37 37"/></g>
-<circle cx="23" cy="23" r="2.6" fill="#99efd2"/></svg>
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="sky" x2=".28" y2="1">
+    <stop stop-color="#75edff"/><stop offset=".46" stop-color="#118cff"/><stop offset="1" stop-color="#1833bf"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".1" y2="1">
+    <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".65" stop-color="#c5eaff" stop-opacity=".12"/><stop offset="1" stop-color="#607aff"/>
+  </linearGradient>
+  <linearGradient id="paper" x2=".6" y2="1">
+    <stop stop-color="#fff"/><stop offset="1" stop-color="#a1ddff"/>
+  </linearGradient>
+  <linearGradient id="glass" x2="0" y2="1">
+    <stop stop-color="#045cea"/><stop offset="1" stop-color="#45e5ff"/>
+  </linearGradient>
+  <linearGradient id="hills" x2=".9" y2=".6">
+    <stop stop-color="#26d4ef"/><stop offset=".53" stop-color="#087aff"/><stop offset="1" stop-color="#2540d7"/>
+  </linearGradient>
+  <path id="tile" d="M512 26C733 26 844 26 921 103S998 291 998 512 998 844 921 921 733 998 512 998 180 998 103 921 26 733 26 512 26 180 103 103 291 26 512 26Z"/>
+  <clipPath id="crop"><rect x="203" y="292" width="608" height="464" rx="100"/></clipPath>
+  <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="23"/></filter>
+</defs>
+<use xlink:href="#tile" fill="url(#sky)" stroke="url(#edge)" stroke-width="9"/>
+<g transform="rotate(-13 490 492)">
+  <rect x="194" y="237" width="598" height="474" rx="115" fill="#00308d" opacity=".36" filter="url(#shadow)"/>
+  <rect x="194" y="211" width="598" height="474" rx="115" fill="url(#paper)" stroke="#fff" stroke-width="7"/>
+</g>
+<rect x="164" y="278" width="686" height="542" rx="135" fill="#001b89" opacity=".53" filter="url(#shadow)"/>
+<rect x="164" y="253" width="686" height="542" rx="135" fill="url(#paper)"/>
+<g clip-path="url(#crop)">
+  <rect x="203" y="292" width="608" height="464" fill="url(#glass)"/>
+  <circle cx="363" cy="435" r="67" fill="#fffadc"/>
+  <path d="M180 680Q315 488 481 565T840 504V790H180Z" fill="#a5fffc"/>
+  <path d="M180 622C432 835 580 374 848 423V800H180Z" fill="url(#hills)"/>
+</g>
+<g fill="none" stroke-linecap="round">
+  <path d="M771 762L891 882M828 646a165 165 0 1 1-330 0 165 165 0 1 1 330 0" stroke="#00196e" stroke-width="88" opacity=".58" filter="url(#shadow)"/>
+  <circle cx="663" cy="625" r="166" fill="url(#glass)"/>
+  <path d="M501 655Q649 486 822 579A166 166 0 0 1 501 655" fill="url(#hills)"/>
+  <path d="M777 741L883 847" stroke="url(#paper)" stroke-width="100"/>
+  <circle cx="663" cy="625" r="166" stroke="#fff" stroke-width="64"/>
+</g>
+</svg>
