@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <title>Sift</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="visible.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icon32.png" alt="" width="26" height="26">
+    <strong>Sift</strong>
+    <a id="open" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">Open app
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M10 5H5v14h14v-5"/></svg>
+    </a>
+  </header>
+  <main>
+    <form id="pair" hidden>
+      <h1>Connect to Sift</h1>
+      <p>Start Sift on this computer. Open <strong>Browser</strong> in the app and copy the pairing code.</p>
+      <label for="code">Pairing code</label>
+      <div class="row">
+        <input type="password" id="code" autocomplete="off" spellcheck="false" placeholder="16 characters" maxlength="32" required>
+        <button id="connect" class="primary" type="submit">Connect</button>
+      </div>
+    </form>
+    <section id="picker" hidden>
+      <label for="search">Destination search</label>
+      <div class="row">
+        <select id="search" aria-describedby="reason"></select>
+        <button id="refresh" aria-label="Refresh searches" title="Refresh searches">
+          <svg viewBox="0 0 24 24"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.6 6.4"/></svg>
+        </button>
+      </div>
+      <p id="reason"></p>
+      <button id="collect" class="primary">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>
+        Find visible images
+      </button>
+      <section id="found" hidden>
+        <div id="source"></div>
+        <div class="row selection">
+          <label><input id="all" type="checkbox">Select all</label>
+          <span id="count"></span>
+        </div>
+        <div id="images" aria-label="Visible image URLs"></div>
+        <button id="send" class="primary" disabled>Queue selected URLs</button>
+      </section>
+    </section>
+    <p id="message" role="status" hidden></p>
+    <a id="result" class="primary" href="#" target="_blank" rel="noopener noreferrer" hidden>Open search</a>
+  </main>
+  <footer>
+    <span>Only use public images you have permission to collect.</span>
+    <button id="disconnect" hidden>Disconnect</button>
+  </footer>
+</body>
+</html>

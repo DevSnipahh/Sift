@@ -1,0 +1,16 @@
+.venv/
+.local/
+build/
+dist/
+__pycache__/
+*.pyc
+*.sqlite*
+*.log
+*.exe
+*.zip
+FrameScout-*/
+workspace.json
+preferences.json
+reference.png
+query.png
+*.thumb

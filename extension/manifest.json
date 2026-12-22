@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Sift",
+  "version": "1.0.0",
+  "description": "Choose visible public image URLs from the current page and queue them in your local Sift search.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "icons": {"16":"icon16.png", "32":"icon32.png", "48":"icon48.png", "128":"icon128.png"},
+  "action": {
+    "default_title":"Add visible images to Sift",
+    "default_popup":"popup.html",
+    "default_icon":{"16":"icon16.png", "32":"icon32.png", "48":"icon48.png", "128":"icon128.png"}
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src http://127.0.0.1:8766; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

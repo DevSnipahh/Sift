@@ -1,0 +1,78 @@
+
+#pages .network, .network.fs-map {
+  position:relative; isolation:isolate; color:#e4edf7;
+  background:radial-gradient(ellipse at 51% 47%,#1b2433 0%,#131a26 58%,#101620 100%);
+  border:1px solid #273041; border-radius:15px; overflow:hidden;
+  height:clamp(465px,62vh,760px); min-width:0;
+  --map-edge:rgba(193,211,235,.16);
+  --map-panel:rgba(26,35,50,.92);
+}
+.fs-map #graph{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.fs-map::after{
+  content:'';pointer-events:none;position:absolute;inset:0;
+  background:linear-gradient(to bottom,#101620de,transparent 65px,transparent calc(100% - 65px),#101620de)
+}
+.fs-map :is(.map-head,.map-foot,.map-meta,.map-buttons,.map-legend,.map-actions){display:flex;align-items:center}
+.fs-map :is(.map-head,.map-foot){
+  position:absolute;z-index:2;left:16px;right:16px;gap:12px;justify-content:space-between;
+  font-size:12px;color:#aebfd0;pointer-events:none
+}
+.fs-map .map-head{top:14px}
+.fs-map .map-foot{bottom:13px}
+.fs-map .map-meta,.fs-map .map-buttons,.fs-map .map-actions{gap:7px;min-width:0}
+.fs-map .map-meta{gap:10px;font-variant-numeric:tabular-nums}
+.fs-map .map-meta strong{color:#eef5ff;font-size:13px;font-weight:600}
+.fs-map .map-meta span{white-space:nowrap}
+.fs-map .map-meta span::before{content:'·';margin-right:10px}
+.fs-map .map-buttons{flex-shrink:0;gap:4px}
+.fs-map button {
+  display:inline-flex; align-items:center; gap:6px;pointer-events:auto;
+  padding:0 10px; height:32px; min-height:32px;border-radius:8px;
+  font-weight:550;font-size:12px;color:#d9e7f5;
+  background:var(--map-panel);border:1px solid var(--map-edge)
+}
+.fs-map .map-buttons button{width:32px;padding:0}
+.fs-map .map-buttons button:last-child{margin-left:4px}
+.fs-map button:hover{background:#324259;border-color:#58758b}
+.fs-map button svg{color:inherit;width:16px;height:16px}
+.fs-map .map-actions{min-width:max-content}
+.fs-map .map-hint{margin-left:auto;white-space:nowrap}
+.fs-map .map-legend{gap:4px;pointer-events:auto}
+.fs-map .map-legend i{width:7px;height:7px;border-radius:50%}
+.fs-map .map-legend span{margin-left:4px}
+.fs-map .map-actions .map-view{background:#82e8cb;color:#0f312b;border:0;padding:0 13px;height:36px;font-size:13px}
+.fs-map .map-actions .map-view:hover{background:#aff6df}
+.fs-map .map-actions .map-live{color:#9ff0d4}
+.fs-map .map-actions .map-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#76eec6;box-shadow:0 0 0 3px #7cefc626;margin-right:3px}
+.fs-map .map-selection{min-width:0;flex:1}
+.fs-map .map-selection :is(strong,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-map .map-selection strong{font-size:13px;color:white;font-weight:580}
+.fs-map .map-selection span{margin-top:2px}
+.fs-map .map-tip{
+  position:absolute;z-index:3;pointer-events:none;max-width:min(310px,calc(100% - 20px));
+  padding:10px 13px;border:1px solid #43536b;border-radius:9px;
+  background:#101723f5;box-shadow:0 7px 26px #05081177;color:#d5e0ee;
+  font-size:12px;line-height:1.4
+}
+.fs-map .map-tip strong{color:white;display:block;font-weight:600;font-size:13px;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fs-map .map-tip span{display:block;margin-top:5px;color:#a6e1d3}
+.fs-map .map-loading{display:grid;place-items:center;position:absolute;inset:0;color:#b5c5d6;font-size:13px;pointer-events:none}
+#pages .network.map-expanded,.network.fs-map.map-expanded{position:fixed;inset:0;height:100dvh;border-radius:0;z-index:90}
+body:has(.network.map-expanded){overflow:hidden}
+.fs-map{container-type:inline-size}
+@container (max-width:680px){
+  .fs-map .map-hint{display:none}
+  .fs-map .map-meta{gap:5px}
+}
+@container (max-width:480px){
+  .fs-map :is(.map-foot,.map-head){left:10px;right:10px;gap:6px}
+  .fs-map .map-meta span,.fs-map .map-legend span{display:none}
+  .fs-map .map-buttons{gap:2px}
+  .fs-map .map-buttons button:last-child{margin-left:0}
+  .fs-map .map-actions .map-view{padding:0 10px;font-size:12px}
+  .fs-map .map-selection{font-size:11px}
+}
+@media(max-width:600px){
+  #pages .network:not(.map-expanded){height:440px}
+}

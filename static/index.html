@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16191d">
+  <meta name="color-scheme" content="dark">
+  <title>Sift · Website image search</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/graph.css">
+  <script defer src="/static/progress.js"></script>
+  <script defer src="/static/site-map.js"></script>
+  <script defer src="/static/app.js"></script>
+<link rel="stylesheet" href="/static/sift.css"><script defer src="/static/sift.js"></script></head>
+<body>
+<header>
+  <div class="brand"><img src="/static/logo.svg" alt="" width="36" height="36">Sift</div>
+  <div id="searches" hidden>
+    <button id="switch-search" aria-expanded="false" aria-controls="search-list" aria-label="Switch searches">
+      <span class="search-thumb" id="search-thumb"><i data-icon="search"></i></span>
+      <span class="search-caption">
+        <strong id="search-title">Searches</strong>
+        <span class="search-stats" id="search-status">Saved on this computer</span>
+      </span>
+      <i data-icon="chev"></i>
+    </button>
+    <button id="new-search"><i data-icon="plus"></i>New search</button>
+    <section id="search-list" hidden aria-label="Saved searches">
+      <div class="row"><h2>Searches <span id="search-count"></span></h2><span id="active-count"></span></div>
+      <div id="search-items"></div>
+      <small><i data-icon="lock"></i><span id="save-path">Saved on this computer</span></small>
+    </section>
+  </div>
+  <a hidden id="open-searches" class="button" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">Open searches<i data-icon="external"></i></a>
+  <div class="head-tools"><button id="options">Settings</button><span class="local"><i data-icon="lock"></i> Runs on this computer</span>
+    <button class="flat" id="browser-mode" title="Pair the browser extension" hidden><i data-icon="globe"></i>Browser</button>
+    <button class="flat" id="help"><i data-icon="help"></i> Help</button>
+    <button class="flat square" id="quit" aria-label="Shut down app" title="Shut down app"><i data-icon="power"></i></button>
+  </div>
+</header>
+<main>
+  <aside>
+    <form id="setup">
+      <fieldset id="inputs">
+        <div class="row"><h2>Reference image</h2><button class="flat" type="button" id="paste"><i data-icon="paste"></i> Paste</button></div>
+        <input hidden type="file" id="file" accept="image/*,.heic,.heif,.jxl,.avif,.jp2,.tif,.tiff,.svgz">
+        <button type="button" id="choose" class="drop">
+          <span id="empty-photo"><i data-icon="photo"></i><strong>Choose an image</strong><small>or drop a picture here</small></span>
+          <span hidden id="loaded-photo"><span class="frame"><img alt="Reference" id="reference"><span class="region" id="highlight" hidden></span></span></span>
+        </button>
+        <div id="tools" hidden>
+          <button type="button" id="face"><i data-icon="face"></i>Find face</button>
+          <button type="button" id="crop"><i data-icon="crop"></i>Crop</button>
+          <button type="button" id="remove" class="square" title="Remove image" aria-label="Remove image"><i data-icon="clear"></i></button>
+        </div>
+        <small id="ref-note">Optional for mapping the site.</small>
+        <hr>
+        <label for="url">Starting URL</label>
+        <div class="urlbox"><i data-icon="globe"></i><input id="url" required placeholder="example.org" autocomplete="off" spellcheck="false"></div>
+        <div class="row scope"><h2>Search scope</h2></div>
+        <div class="switch" id="scope">
+          <button type="button" aria-pressed="true" id="full">Whole site</button>
+          <button type="button" aria-pressed="false" id="limited">Set limits</button>
+        </div>
+        <small id="scope-note">Follow links on every public page until no new pages remain.</small>
+        <div class="split" hidden id="limits">
+          <label>Page limit<input type="number" min="1" value="10" placeholder="Unlimited" id="max-pages"></label>
+          <label>Image limit<input type="number" min="1" value="200" placeholder="Unlimited" id="max-images"></label>
+        </div>
+        <details id="settings">
+          <summary>Scan options <i data-icon="chev"></i></summary>
+          <label class="check"><input id="sitemap" type="checkbox" checked>Include the site's sitemap</label>
+          <label class="check"><input id="external" type="checkbox">Include off-site image hosts</label>
+          <label class="check" title="Combine Beautiful Soup with the built-in HTML parser"><input id="extra-parser" type="checkbox" checked>Also parse with Beautiful Soup</label>
+          <label class="check"><input id="originals" type="checkbox" aria-describedby="size-hint">Largest size only</label>
+          <small id="size-hint">On each page, prefer the original for each filename and format. Otherwise, keep the largest copy.</small>
+          <div class="split" id="speed-fields">
+            <label>Parallel downloads<input type="number" id="workers" min="1" max="8" value="5" required></label>
+            <label>Request interval (s)<input type="number" id="delay" min="0.1" max="30" step="0.01" value="0.12" required></label>
+          </div>
+          <small>The interval applies across all downloads.</small>
+        </details>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="review" hidden><i data-icon="search"></i>Compare saved images again</button>
+        <button id="start" type="submit" class="primary"><i data-icon="search"></i><span>Start scan</span></button>
+        <div id="controls" hidden>
+          <button type="button" id="pause"><i data-icon="pause"></i>Pause</button>
+          <button type="button" class="danger" id="stop"><i data-icon="stop"></i>Stop</button>
+        </div>
+      </div>
+    </form>
+  </aside>
+  <section class="workspace">
+    <div class="bar">
+      <nav aria-label="Scan views"><button id="matches">Matches</button>
+        <button class="tab active" data-tab="photos"><i data-icon="photo"></i>All photos <b id="photo-count" hidden></b></button>
+        <button class="tab" data-tab="pages"><i data-icon="map"></i>Site map <b id="page-count" hidden></b></button>
+        <button class="tab" data-tab="activity"><i data-icon="log"></i>Activity</button>
+      </nav>
+      <div class="menu" id="menu" hidden>
+        <button id="export"><i data-icon="download"></i>Export<i data-icon="chev"></i></button>
+        <div class="popup" hidden id="export-options">
+          <a download href="api/export/zip">All images + reports (.zip)</a>
+          <a download href="api/export/csv">Ranked list (.csv)</a>
+          <a download href="api/export/map">Full site map (.json)</a>
+          <button id="clear" class="danger flat">Clear results</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress" hidden id="progress">
+      <div id="saved-progress" role="status" hidden></div>
+      <button id="new-address" hidden><i data-icon="external"></i>Try a different starting URL</button>
+      <div class="progress-head">
+        <div class="status"><span id="dot"></span><strong id="phase"></strong></div>
+        <span id="stats"></span>
+        <span id="top-match" hidden></span>
+        <div id="speed-control" hidden>
+          <button id="speed" type="button" aria-expanded="false" aria-controls="speed-options">Speed<i data-icon="chev"></i></button>
+          <form id="speed-options" class="popup" hidden aria-labelledby="speed-title">
+            <h2 id="speed-title">Download speed</h2>
+            <small>Up to 8 downloads can run at once. The interval sets the gap between request starts across all downloads.</small>
+            <footer>
+              <button type="button" class="flat" id="cancel-speed">Cancel</button>
+              <button class="primary" id="apply-speed" type="submit">Apply speed</button>
+            </footer>
+          </form>
+        </div>
+      </div>
+      <details id="page-coverage" hidden>
+        <summary id="coverage-summary"></summary>
+        <div id="coverage-tabs" role="group" aria-label="Page URL details">
+          <button type="button" data-outcome="redirects">Redirects and aliases</button>
+          <button type="button" data-outcome="failed">Skipped pages</button>
+          <button type="button" data-outcome="pending">Queued pages</button>
+        </div>
+        <div id="coverage-rows"></div>
+        <div id="coverage-pager"></div>
+      </details>
+      <div id="run-metrics">
+        <div class="metric"><span id="left-label">Images left</span><strong id="left-number">-</strong><small id="left-note">Image URLs</small></div>
+        <div class="metric"><span>Est. time left</span><strong id="eta-number">-</strong><small id="eta-note">Measuring</small></div>
+        <div class="metric"><span>Current pace</span><div class="pace"><strong id="pace-number">-</strong><canvas width="170" height="52" id="trend" aria-label="Recent throughput history"></canvas></div><small id="pace-note">URLs/min</small></div>
+        <div class="metric"><span>Saved images</span><strong id="saved-number">-</strong><small id="saved-note">Storage</small></div>
+      </div>
+      <div id="queue-status">
+        <strong id="job-percent"></strong>
+        <div id="queue-bar" role="progressbar" aria-label="Image queue checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-meter"></div></div>
+        <span id="queue-text"></span>
+      </div>
+      <div class="now-line">
+        <button id="active-page" class="flat" hidden><i data-icon="map"></i><span id="active-page-name"></span><i data-icon="arrow"></i></button>
+        <div id="current"></div>
+      </div>
+    </div>
+    <div class="empty" id="welcome">
+      <svg class="empty-art" viewBox="0 0 170 100" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.5">
+          <path d="M37 20H15a3 3 0 0 0-3 3v54a3 3 0 0 0 3 3h22m96 0h22a3 3 0 0 0 3-3V23a3 3 0 0 0-3-3h-22" opacity=".42"/>
+          <path d="M21 27h16M21 33h16m96 0h16m-16-6h16M21 73h16m96 0h16" opacity=".3"/>
+          <rect x="43" y="12" width="84" height="76" rx="4" fill="var(--surface)"/>
+          <path d="M51 20h68v60H51z" stroke="none" fill="var(--well)"/>
+          <circle cx="73" cy="39" r="7" stroke="none" fill="#dbb67d"/>
+          <path d="M51 65l15-12 11 8 21-18 21 17v20H51z" stroke="none" fill="#465a5b"/>
+          <path d="M51 76l33-14 10 5 15-8 10 6v15H51z" stroke="none" fill="#273639"/>
+          <path d="M38 22V7h15m64 0h15v15m0 56v15h-15m-64 0H38V78" stroke="var(--accent)" stroke-width="2.4"/>
+        </g>
+      </svg>
+      <h1 id="welcome-title">Find a photo on a website</h1>
+      <p id="welcome-text">Add a reference and scan a site. Images appear here in order of visual similarity, with links to their source pages.</p>
+      <div class="tip"><i data-icon="tip"></i><span><strong>Working with a blurry screenshot?</strong>Use Crop to select the clearest area and leave out pixelated edges.</span></div>
+    </div>
+    <section id="stage" hidden>
+<div class="canvas"><img id="hero" alt="Selected match"><div class="pill"><span id="run"></span><progress id="meter" max="100"></progress><button id="toggle"></button></div></div>
+<div class="inspector"><div class="target"><img id="target" alt="Reference"><div><strong>Looking for</strong><span id="domain"></span></div><button id="change">Change</button></div>
+<div class="facts"><h1 id="strength"></h1><div>Similarity <b id="rating"></b></div><div>Size <b id="dimensions"></b></div><div>Format <b id="type"></b></div>
+<a id="source" rel="noreferrer" target="_blank">Open source page</a>
+<a class="button primary" id="download" download>Save photo</a><button id="next-photo">Next match</button></div></div>
+<div class="film"><div class="row"><span id="rank"></span><span id="runner"></span></div><div id="strip"></div></div></section>
+<section hidden id="photos" class="panel">
+      <div class="tools"><div class="photo-search"><i data-icon="search"></i><input type="search" placeholder="Search image or page URL" id="photo-search" aria-label="Search images by URL"></div>
+        <select id="format" aria-label="Filter by format"><option value="">All formats</option></select>
+        <label class="check"><input id="group" type="checkbox" checked>Group sizes</label>
+      </div>
+      <button class="filter" id="page-filter" hidden></button>
+      <div id="grid" class="grid"></div>
+      <p class="placeholder" id="no-photos"></p>
+      <div class="pagination" id="photos-pager"></div>
+    </section>
+    <section hidden id="pages" class="panel">
+      <div id="map-tools"><h2>Page connections</h2><div class="map-search"><i data-icon="search"></i><input type="search" placeholder="Find a page by URL" id="page-search" aria-label="Search pages"></div></div>
+      <div class="network"><canvas id="graph" aria-label="Links between scanned pages"></canvas></div>
+      <small id="graph-note">Select a page to see its images.</small>
+      <table><thead><tr><th>Page URL</th><th>Links</th><th>Images</th></tr></thead><tbody id="page-rows"></tbody></table>
+      <div class="pagination" id="pages-pager"></div>
+    </section>
+    <section hidden id="activity" class="panel">
+      <h2>Scan activity</h2><p id="summary"></p>
+      <h3>Recent events</h3><div id="events"></div>
+    </section>
+  </section>
+</main>
+<dialog id="prefs"><div class="row"><h2>Settings</h2><button id="done">Done</button></div>
+<form id="preferences"><h3>New searches</h3><div class="split"><label>Downloads<input type="number" min="1" max="8" name="workers" required></label><label>Interval in seconds<input name="delay" type="number" min=".1" max="30" step=".01" required></label></div>
+<label class="check"><input type="checkbox" name="originals">Prefer the largest image per size group</label>
+<h3>Storage</h3><p id="usage"></p><div class="split"><label>Preview quality<input type="number" name="quality" min="35" max="95" required></label><label>Keep free in GiB<input type="number" name="reserve" min="2" max="500" required></label></div>
+<p>Lower quality saves space on new thumbnails. Original photos stay unchanged.</p>
+<button class="primary">Save settings</button></form>
+<h3>Saved searches</h3><p>Open a search to review it or use the trash button in the search menu to remove it.</p><div id="storage"></div></dialog>
+<template id="trash-icon">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6"/></svg>
+</template>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-target delete-stats delete-note">
+  <h2 id="delete-title">Delete this search?</h2>
+  <div class="row delete-preview">
+    <span class="search-thumb" id="delete-thumb"></span>
+    <div><strong id="delete-target"></strong><small id="delete-stats"></small></div>
+  </div>
+  <p id="delete-note">This permanently deletes the saved reference, images, site map and progress for this search. Other searches and exported files stay intact.</p>
+  <p id="delete-error" role="alert" hidden></p>
+  <footer>
+    <button id="delete-cancel" autofocus>Cancel</button>
+    <button id="delete-confirm">Delete search</button>
+  </footer>
+</dialog>
+<dialog id="crop-dialog">
+  <div class="row"><h2>Choose the search area</h2><button class="flat square close" aria-label="Close"><i data-icon="clear"></i></button></div>
+  <p id="crop-tip">Drag a rectangle around clear details in the photo.</p>
+  <div class="photo-stage"><div class="frame"><img draggable="false" id="crop-image" alt="Draw a crop on your reference"><span class="region" id="selection" hidden></span></div></div>
+  <footer><button id="reset-crop">Full image</button><button class="primary" id="apply-crop">Use selection</button></footer>
+</dialog>
+<dialog id="compare">
+  <div class="row"><h2>Inspect image</h2><button class="flat square close" aria-label="Close"><i data-icon="clear"></i></button></div>
+  <div class="row metadata"><span id="photo-info"></span><strong id="score"></strong></div>
+  <div class="comparison">
+    <figure id="ref-side"><figcaption>Reference</figcaption><div><img id="used-ref" alt="Reference used for comparison"></div></figure>
+    <figure id="detail-side"><figcaption>Closest detail</figcaption><div><canvas id="patch"></canvas></div></figure>
+    <figure class="original"><figcaption>Source photo</figcaption><div><span class="frame"><img id="large" alt="Source photo"><span class="region" id="found" hidden></span></span></div></figure>
+  </div>
+  <p id="score-help">Scores measure visual similarity. A close match can still be a different photo.</p>
+  <h3>Found on</h3><div id="sources"></div>
+  <footer><a class="button" id="original" rel="noreferrer" target="_blank">Open image <i data-icon="external"></i></a><a class="button primary" id="save-photo" download><i data-icon="download"></i>Save original</a></footer>
+</dialog>
+<dialog id="browser-panel" aria-labelledby="pair-title">
+  <div class="row"><h2 id="pair-title">Connect your browser</h2><button class="flat square close" aria-label="Close"><i data-icon="clear"></i></button></div>
+  <p>Load the Sift extension in Chrome or Edge. Paste this session code into the extension to connect it to the searches on this computer.</p>
+  <div class="row pair-row"><input readonly id="pair-code" aria-label="Session pairing code" autocomplete="off"><button id="pair-copy" class="primary">Copy code</button></div>
+  <div class="row"><small id="pair-port"></small><button class="flat" id="pair-reset">Replace code</button></div>
+  <h3>Add images from a public page</h3>
+  <p>Open the page in your browser. Select the visible images in the extension and choose a saved search on the same site. Use Stop on a running search before adding links. Choose Resume here to download them.</p>
+  <small>Keep this code private. Replacing it disconnects previously paired extensions. Pair again after a restart. Only selected public addresses are sent. The extension leaves browser verification and sign-in screens alone.</small>
+</dialog>
+<dialog id="address-panel" aria-labelledby="address-title">
+  <form id="address-form">
+    <div class="row"><h2 id="address-title">Try a different starting URL</h2><button type="button" class="flat square close" aria-label="Close"><i data-icon="clear"></i></button></div>
+    <p>Confirm the destination before starting a new search. Your picture and crop will carry over. The original search stays saved.</p>
+    <label for="destination">Starting URL</label><input id="destination" type="url" required>
+    <footer><button class="primary" type="submit">Create search</button></footer>
+  </form>
+</dialog>
+<dialog id="guide">
+  <div class="row"><h2>Using Sift</h2><button class="flat square close" aria-label="Close"><i data-icon="clear"></i></button></div>
+  <section id="multi-guide" hidden>
+    <h3>When a site asks you to slow down</h3>
+    <p>HTTP 429 and 503 start a countdown. Sift keeps your work queued, respects the site's requested wait and tries again at a slower pace. Use Pause to hold or Stop to save for later.</p>
+    <h3>Run multiple searches</h3>
+    <p>New search opens a separate search with its own image, website and settings. Use the selector at the top to switch between searches or open one in another tab. Other searches keep running when you switch.</p>
+    <p>To delete a search, open the selector and choose the trash icon beside it. Use Stop first if a scan is running or paused in memory. Deleting the last search opens a blank one.</p>
+    <p>Sift saves searches on your computer. Pause a scan or shut down the app, then reopen the search and choose Resume to continue. Closing a browser tab leaves the local app running.</p>
+  </section>
+  <h3>Choose a reference</h3><p>Drop a result tile, paste a screenshot, or choose a file. Try the full tile first. The search also checks its center. Use Find face or Crop to exclude distracting details. The picture stays on this computer.</p>
+  <h3>Map a website</h3><p>Whole site follows public links and declared sitemaps on the same host, including its www alias. JavaScript-only content, private areas, blocked URLs and some formats may be missed. Scan only sites you have permission to access.</p>
+  <h3>Track progress</h3><p>Images left counts pending image URLs. Each URL can yield a saved file, a duplicate or a failed request. The estimate uses the recent pace and can grow as new pages reveal more images. The finish time uses your computer’s local time. Click the current page URL to see its images.</p>
+  <h3>Explore the site map</h3><p>Drag the graph to pan, zoom in to see labels or search for a page. Select a node to explore its neighbors and open the pictures found on that page. Some connections are hidden in the overview to keep the graph readable.</p>
+  <p>Large sites can take hours and use gigabytes. Set limits for a quick test. Pause preserves the queue. Stop ends the scan and keeps partial results for export.</p>
+  <h3>Adjust download speed</h3><p>Open Scan options before starting or choose Speed during a scan. The default allows five downloads at once and starts a request every 0.12 seconds at most. A site may require longer waits. If requests fail, reduce parallel downloads or increase the interval.</p>
+  <p>By default, Sift uses both its built-in parser and Beautiful Soup and collects all available sizes. Largest size only groups resized copies on each page by filename and format. It picks the original when available, otherwise the largest copy in each group. It recognizes size suffixes such as <code>-800x600.jpg</code>.</p>
+  <h3>Check the results</h3><p>Open a card to compare its closest detail and view the source pages. Scores rank possible copies of the same photograph. They cannot establish someone’s identity. Group sizes hides common resized copies in the gallery. Exports include every distinct downloaded image.</p>
+  <p id="temporary-guide">Results are temporary. Export before starting a new scan or shutting down. Closing the browser tab leaves the local server running. Use the power button to quit.</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
