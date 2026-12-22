@@ -1,34 +1,37 @@
 # Sift
 
-Find the full photograph behind a small preview on a public website. Drop in a screenshot such as a free PimEyes result, enter the site URL and start a search. Sift compares image regions locally. It does not sign in to PimEyes or retrieve locked results.
+Find the original photo behind a cropped or blurry preview. Give Sift a reference image and a website. It maps public pages, compares the photos on your computer and links each result back to its source.
 
-## Windows
+**[Download Sift for Windows](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift.exe)** · [Release notes and checksums](https://github.com/DevSnipahh/Sift/releases/latest) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
 
-Run Sift.exe. Sift opens a dedicated Edge or Chrome window when available. Use the power button to save and shut down. Closing the window alone leaves the local server running.
+## Your first search
 
-Choose Matches to inspect the closest photos. Click the large photo to compare its crop with the reference. All photos includes URL filters and size grouping. Site map shows page connections, redirects and skipped URLs. Activity lists recent scan events.
+1. Run `Sift.exe`. No Python installation is needed for the Windows build.
+2. Drop in a preview, paste a screenshot or choose a file. A free PimEyes result tile works as a reference. Use **Crop** to remove borders, labels or adjacent results.
+3. Enter the website address. Choose **Set limits** for a small trial or **Whole site** for a deeper search. Select **Start scan**.
+4. Open **Matches** and click the large photo to compare details. Use **Open source page** to check the context or **Save photo** to keep the downloaded file.
 
-A similarity score of 90 or higher stops the default saved search and marks it Found. Scores are visual rankings. Check the original before drawing conclusions. Extend search continues any remaining work without stopping again at 90. It cannot recover an unavailable original or guarantee a higher resolution.
+Sift stops a saved search when a photo scores **90 out of 100** or higher. Choose **Extend search** to continue through the remaining queue, for example to look for a larger copy. A score measures visual similarity. It cannot verify identity or guarantee the right photo.
 
-## Storage
+## Explore the results
 
-Settings sets download concurrency, request spacing, size preference, JPEG thumbnail quality and a free space reserve. Lowering preview quality affects new thumbnails only. The usage list counts originals, excluding thumbnails and database overhead. To reclaim space, export anything you want to keep, stop the search and use the trash button in the search selector.
+| View | What you can do |
+| --- | --- |
+| Matches | Compare the top results and check their dimensions, formats and sources. |
+| All photos | Filter by URL or format. Turn off size grouping to see individual copies. |
+| Site map | Explore links between pages and select a page to see its photos. |
+| Activity | Review recent events and investigate skipped requests. |
 
-Searches stay under %LOCALAPPDATA%\FrameScout\Searches for compatibility. Close older versions before launching Sift. A separate library can be selected with --data-dir.
+## Keep control of your library
 
-## Development
+Use **New search** to work on another site while a large scan is paused. The power button saves your queues and shuts down the local server. Closing the window alone leaves it running.
 
-Use Python 3.13 on Windows. Run these commands from the project directory.
+A whole-site scan can use gigabytes. Check **Settings** for storage use, free space and thumbnail quality. See [storage and cleanup](docs/guide.md#storage-and-cleanup) before deleting a search.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py --data-dir .local
-.venv\Scripts\python.exe -m unittest discover -s tests
-.venv\Scripts\python.exe -m pip install pyinstaller
-.venv\Scripts\python.exe -m PyInstaller Sift.spec
-```
+## Privacy and coverage
 
-The executable is written to dist. The optional unpacked Chrome or Edge extension lives in extension. Use Browser in the app to pair it and select public images from a page you have open.
+Your reference stays on your computer. Sift requests public pages and images directly, so destination servers can see your IP address. Only scan sites you have permission to access. Keep exports private if they contain sensitive photos or URLs.
 
-Only scan sites you have permission to access. A homepage redirect can change the target host to a public HTTPS destination. Later page links stay within that site. Private, removed, blocked and dynamically loaded content may be missing. Requests reveal your IP address to destination sites. Your reference stays local. Exports may contain sensitive URLs and photos.
+Sift works with previews you supply. It does not sign in to PimEyes or unlock paid links. Removed pages, private galleries and content loaded by scripts can leave gaps. The [optional browser extension](docs/guide.md#browser-extension) can add visible public images from a page you open.
+
+Released under the [MIT license](LICENSE).
