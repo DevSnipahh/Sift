@@ -35,7 +35,6 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 Source: "{#Payload}\Sift.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\Sift-notices.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"
-Source: "..\extension\*"; DestDir: "{app}\extension"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Sift"; Filename: "{app}\Sift.exe"; WorkingDir: "{app}"

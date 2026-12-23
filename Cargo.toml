@@ -6,9 +6,10 @@ license = "MIT"
 
 [features]
 default = []
-desktop = ["dep:wry", "dep:tao"]
+desktop = ["dep:eframe","dep:rfd","dep:arboard","dep:open"]
 
 [dependencies]
+robotstxt = "0.3"
 httpdate = '1'
 anyhow = "1"
 serde_json = "1"
@@ -21,9 +22,10 @@ scraper = "0.22"
 sha2 = "0.10"
 fs2 = "0.4"
 zip = { version = "2", default-features = false }
-wry = { version = "0.53", optional = true }
-tao = { version = "0.34", optional = true }
-robotstxt = "0.3"
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts","glow","x11","wayland"], optional = true }
+rfd = { version = "0.15", optional = true }
+arboard = { version = "3", optional = true }
+open = { version = "5", optional = true }
 
 [target.'cfg(windows)'.build-dependencies]
 winres = "0.1"
