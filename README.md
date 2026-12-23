@@ -2,7 +2,7 @@
 
 Find the full photograph behind a small preview. Give Sift a crop and a public website, then compare the pictures it discovers against your reference. A blurred preview from the free tier of PimEyes can work as a starting point. Results depend on what the site still publishes.
 
-[Download Sift 2.0](https://github.com/DevSnipahh/Sift/releases/tag/v2.0.0) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
+[Download Sift 2.0.1](https://github.com/DevSnipahh/Sift/releases/tag/v2.0.1) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
 
 | Platform | Download |
 | --- | --- |

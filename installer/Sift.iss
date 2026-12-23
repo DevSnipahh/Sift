@@ -1,7 +1,7 @@
 #ifndef Payload
 #define Payload "..\dist"
 #endif
-#define Version "2.0.0"
+#define Version "2.0.1"
 [Setup]
 AppId={{BB036FF9-F43B-44EB-9B22-0BF4E6952352}
 AppName=Sift

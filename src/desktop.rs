@@ -960,29 +960,43 @@ impl Desk {
         let width = ui.available_width();
         let h = (ui.available_height() - 118.).max(260.);
         ui.horizontal_top(|ui| {
-            let (rect, res) =
+            let (rect, _) =
                 ui.allocate_exact_size(vec2((width - 245.).max(150.), h), Sense::hover());
             ui.painter().rect_filled(rect, 16, INK);
             if let Some(t) = tex {
-                draw_image(ui, &t, rect.shrink(10.));
-                if res.hovered() {
-                    if let Some(b) = item["box"].as_array() {
-                        let dims = vec2(num(&item, "width") as f32, num(&item, "height") as f32);
-                        let scale =
-                            ((rect.width() - 20.) / dims.x).min((rect.height() - 20.) / dims.y);
-                        let origin = rect.center() - dims * scale / 2.;
-                        let pt = |i: usize| {
-                            origin
+                let area = rect.shrink(10.);
+                draw_image(ui, &t, area);
+                if let Some(b) = item["box"].as_array().filter(|b| b.len() == 4) {
+                    let dims = vec2(
+                        num(&item, "width").max(1) as f32,
+                        num(&item, "height").max(1) as f32,
+                    );
+                    let rendered = t.size_vec2()
+                        * (area.width() / t.size_vec2().x).min(area.height() / t.size_vec2().y);
+                    let bounds = Rect::from_center_size(area.center(), rendered);
+                    let point = |i: usize| {
+                        bounds.clamp(
+                            bounds.min
                                 + vec2(
                                     b[i].as_f64().unwrap_or_default() as f32,
                                     b[i + 1].as_f64().unwrap_or_default() as f32,
-                                ) * scale
-                        };
+                                ) / dims
+                                    * rendered,
+                        )
+                    };
+                    let region = Rect::from_two_pos(point(0), point(2));
+                    if region.is_positive() {
                         ui.painter().rect_stroke(
-                            Rect::from_two_pos(pt(0), pt(2)),
+                            region,
+                            2,
+                            Stroke::new(4.0_f32, Color32::BLACK),
+                            StrokeKind::Middle,
+                        );
+                        ui.painter().rect_stroke(
+                            region,
                             2,
                             Stroke::new(2.0_f32, CYAN),
-                            StrokeKind::Inside,
+                            StrokeKind::Middle,
                         );
                     }
                 }

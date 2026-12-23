@@ -119,7 +119,7 @@ pub fn remove(root: &Path, db: &Connection, id: &str, clear: bool) -> Result<V> 
             && dir.canonicalize()?.parent() == Some(root.canonicalize()?.as_path()),
         "Invalid directory"
     );
-    let tx = db.unchecked_transaction()?;
+    let tx = rusqlite::Transaction::new_unchecked(db, rusqlite::TransactionBehavior::Immediate)?;
     for t in ["photos", "pages", "queue", "sources"] {
         tx.execute(&format!("DELETE FROM {t} WHERE s=?"), [id])?;
     }

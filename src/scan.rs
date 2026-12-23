@@ -63,12 +63,8 @@ fn persist(
     template: Option<&Template>,
 ) -> Result<()> {
     let id = string(v, "id");
-    let digest = format!("{:x}", Sha256::digest(&item.bytes));
-    if db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM photos WHERE s=? AND digest=?)",
-        params![id, digest],
-        |r| r.get::<_, bool>(0),
-    )? {
+    let digest = &item.digest;
+    if item.duplicate {
         db.execute(
             "INSERT OR IGNORE INTO sources SELECT s,url,? FROM photos WHERE s=? AND digest=?",
             params![item.page, id, digest],
@@ -94,6 +90,8 @@ fn persist(
     Ok(())
 }
 struct Item {
+    digest: String,
+    duplicate: bool,
     url: String,
     page: String,
     bytes: Vec<u8>,
@@ -227,6 +225,23 @@ fn crawl(app: &App, id: &str, control: &Control) -> Result<()> {
             if control.load(Ordering::Acquire) != 0 || app.shutdown.load(Ordering::Acquire) {
                 break;
             }
+            let digest = if kind == 1 {
+                result
+                    .as_ref()
+                    .ok()
+                    .map(|(_, bytes)| format!("{:x}", Sha256::digest(bytes)))
+            } else {
+                None
+            };
+            let duplicate = if let Some(hash) = &digest {
+                db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM photos WHERE s=? AND digest=?)",
+                    params![id, hash],
+                    |r| r.get::<_, bool>(0),
+                )?
+            } else {
+                false
+            };
             let tx = db.unchecked_transaction()?;
             let mut state = 1;
             let mut detail = String::new();
@@ -243,6 +258,8 @@ fn crawl(app: &App, id: &str, control: &Control) -> Result<()> {
                 }
                 Ok((_, bytes)) if kind == 1 => {
                     let item = Item {
+                        digest: digest.context("Missing image digest")?,
+                        duplicate,
                         url: url.clone(),
                         page,
                         bytes,

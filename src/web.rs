@@ -173,7 +173,11 @@ impl Client {
             if kind != 1 {
                 let policy = self.rules(&u)?;
                 ensure!(
-                    DefaultMatcher::default().one_agent_allowed_by_robots(&policy, "Sift", u.as_str()),
+                    DefaultMatcher::default().one_agent_allowed_by_robots(
+                        &policy,
+                        "Sift",
+                        u.as_str()
+                    ),
                     "Blocked by robots.txt"
                 );
             }
