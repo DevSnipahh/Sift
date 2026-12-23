@@ -252,7 +252,7 @@ impl Desk {
             format: String::new(),
             formats: vec![],
             page: String::new(),
-            group: true,
+            group: false,
             atlas: Atlas::default(),
             graph_key: String::new(),
             pending: false,
@@ -311,6 +311,7 @@ impl Desk {
         self.total = 0;
         self.offset = 0;
         self.selected = None;
+        self.group = false;
         self.tab = 0;
         self.atlas = Atlas::default();
         self.note.clear();
@@ -360,8 +361,8 @@ impl Desk {
             }
             match m {
                 Message::Image(path, res) => {
+                    self.waiting.remove(&path);
                     if let Ok(img) = res {
-                        self.waiting.remove(&path);
                         if !path.starts_with(self.app.root.join(&self.id)) {
                             continue;
                         }
@@ -1161,7 +1162,7 @@ let mut workers=num(&self.prefs,"workers");let mut delay=self.prefs["delay"].as_
 let mut quality=num(&self.prefs,"quality");let mut reserve=num(&self.prefs,"reserve");let mut originals=truth(&self.prefs,"originals");
 ui.add(Slider::new(&mut workers,1..=8).text("Parallel downloads"));
 ui.add(Slider::new(&mut delay,0.1..=30.).text("Delay in seconds"));
-ui.checkbox(&mut originals,"Keep original files");
+ui.checkbox(&mut originals,"Prefer original sizes");
 ui.add(Slider::new(&mut quality,35..=95).text("JPEG preview quality"));
 ui.add(Slider::new(&mut reserve,2..=500).text("Free space reserve in GiB"));
 ui.checkbox(&mut self.reduced,"Reduce motion");
@@ -1223,6 +1224,10 @@ if pill(ui,"Use full image",false).clicked(){self.post("crop",json!({"box":null}
 impl eframe::App for Desk {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.update_data(ctx);
+        let motion = if self.reduced { 0.0 } else { 0.16 };
+        if ctx.style().animation_time != motion {
+            ctx.style_mut(|s| s.animation_time = motion);
+        }
         ctx.request_repaint_after(Duration::from_millis(330));
         if self.importing {
             CentralPanel::default().show(ctx, |ui| {
@@ -1257,6 +1262,7 @@ impl eframe::App for Desk {
                     {
                         if pill(ui, name, i == self.tab).clicked() {
                             self.tab = i;
+                            self.group = i == 1;
                             self.transition = Instant::now();
                             self.offset = 0;
                             self.page.clear();
@@ -1316,9 +1322,12 @@ impl eframe::App for Desk {
                     card().show(ui, |ui| {
                         ui.set_width(268.);
                         ui.set_height(h - 32.);
-                        ScrollArea::vertical()
-                            .id_salt("controls")
-                            .show(ui, |ui| self.sidebar(ui));
+                        ScrollArea::vertical().id_salt("controls").show(ui, |ui| {
+                            ui.vertical(|ui| {
+                                ui.set_width(258.);
+                                self.sidebar(ui)
+                            })
+                        });
                     });
                     ui.vertical(|ui| {
                         if truth(&self.v, "has_job") {
@@ -1348,6 +1357,9 @@ impl eframe::App for Desk {
                                 2 => {
                                     if let Some(url) = self.atlas.paint(ui, self.reduced) {
                                         self.page = url;
+                                        self.group = false;
+                                        self.filter.clear();
+                                        self.format.clear();
                                         self.offset = 0;
                                         self.tab = 0;
                                     }

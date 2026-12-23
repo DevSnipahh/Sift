@@ -240,6 +240,12 @@ impl Atlas {
         let mut highlight = std::collections::HashSet::new();
         for &(i, j) in &self.edges {
             let active = Some(i) == hot || Some(j) == hot;
+            if !active
+                && self.edges.len() > 1500
+                && (i * 131 + j * 73) % (self.edges.len() / 750) != 0
+            {
+                continue;
+            }
             if active {
                 highlight.insert(i);
                 highlight.insert(j);
@@ -275,7 +281,13 @@ impl Atlas {
             };
             let radius = (2.3 + (p.degree as f32).ln_1p() * 1.14)
                 * scale
-                * if self.points.len() > 600 { 0.58 } else { 1. };
+                * if self.points.len() > 600 {
+                    0.5
+                } else if self.points.len() > 150 {
+                    0.72
+                } else {
+                    1.
+                };
             if !muted && (active || self.points.len() < 1200) {
                 for (k, a) in [(3.3, 0.06), (2.1, 0.14), (1.4, 0.23)] {
                     paint.circle_filled(at, radius * k, col.gamma_multiply(a));

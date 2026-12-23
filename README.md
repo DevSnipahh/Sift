@@ -1,37 +1,31 @@
-# <img src="static/logo.svg" width="48" height="48" alt=""> Sift
+# Sift
 
-Find the original photo behind a cropped or blurry preview. Give Sift a reference image and a website. It maps public pages, compares the photos on your computer and links each result back to its source.
+Find the full photograph behind a small preview. Give Sift a crop and a public website, then compare the pictures it discovers against your reference. A blurred preview from the free tier of PimEyes can work as a starting point. Results depend on what the site still publishes.
 
-**[Install Sift for Windows](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift-Setup.exe)** · [Standalone EXE](https://github.com/DevSnipahh/Sift/releases/latest/download/Sift.exe) · [Releases](https://github.com/DevSnipahh/Sift/releases/latest) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
+[Download Sift 2.0](https://github.com/DevSnipahh/Sift/releases/tag/v2.0.0) · [User guide](docs/guide.md) · [Build from source](docs/development.md)
 
-## Your first search
-
-1. Run `Sift-Setup.exe` and open Sift from Start. You can also run `Sift.exe` directly. Both versions use the same local library.
-2. Drop in a preview, paste a screenshot or choose a file. A free PimEyes result tile works as a reference. Use **Crop** to remove borders, labels or adjacent results.
-3. Enter the website address. Choose **Set limits** for a small trial or **Whole site** for a deeper search. Select **Start scan**.
-4. Open **Matches** and click the large photo to compare details. Use **Open source page** to check the context or **Save photo** to keep the downloaded file.
-
-Sift stops a saved search when a photo scores **90 out of 100** or higher. Choose **Extend search** to continue through the remaining queue, for example to look for a larger copy. A score measures visual similarity. It cannot verify identity or guarantee the right photo.
-
-## Explore the results
-
-| View | What you can do |
+| Platform | Download |
 | --- | --- |
-| Matches | Compare the top results and check their dimensions, formats and sources. |
-| All photos | Filter by URL or format. Turn off size grouping to see individual copies. |
-| Site map | Explore links between pages and select a page to see its photos. |
-| Activity | Review recent events and investigate skipped requests. |
+| Windows x64 | Sift-Setup.exe or the standalone Sift.exe |
+| macOS on Apple silicon | Sift-macos-arm64.tar.gz |
+| Linux x64 | Sift-linux-desktop.tar.gz |
+| Linux x64 server | Sift-linux-server.tar.gz |
 
-## Keep control of your library
+The desktop app draws its interface with egui and OpenGL. Search, image comparison, storage and rendering run in a single Rust process. The Linux server has a browser interface and listens on loopback.
 
-Use **New search** to work on another site while a large scan is paused. The power button saves your queues and shuts down the local server. Closing the window alone leaves it running.
+## First search
 
-A whole-site scan can use gigabytes. Check **Settings** for storage use, free space and thumbnail quality. See [storage and cleanup](docs/guide.md#storage-and-cleanup) before deleting a search.
+1. Choose a reference image. Crop out unrelated borders and overlays.
+2. Enter the website address. Enable external images if the site uses a separate image host.
+3. Start the search. All photos opens first. Select a thumbnail to view the full picture and its source.
+4. Use Site map to explore connected pages or narrow the gallery to one page.
 
-## Privacy and coverage
+Sift pauses at a similarity score of 90 or higher. Check the picture yourself. The number measures visual similarity and cannot establish identity. Choose Extend search to continue through the remaining queue.
 
-Your reference stays on your computer. Sift requests public pages and images directly, so destination servers can see your IP address. Only scan sites you have permission to access. Keep exports private if they contain sensitive photos or URLs.
+## Upgrading from 1.x
 
-Sift works with previews you supply. It does not sign in to PimEyes or unlock paid links. Removed pages, private galleries and content loaded by scripts can leave gaps. The [optional browser extension](docs/guide.md#browser-extension) can add visible public images from a page you open.
+Close Sift 1 before upgrading. Keep a backup of your Searches folder. Open Settings in Sift 2, choose Import Sift 1 library and select that folder. The two versions use separate indexes. [Read about migration and disk usage](docs/guide.md).
 
-Released under the [MIT license](LICENSE).
+Use Sift only on public sites you have permission to scan. Photos, addresses and reference images stay in your library. Requests to websites and image hosts reveal your network address to them.
+
+MIT licensed. The release includes third-party notices.

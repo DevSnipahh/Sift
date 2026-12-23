@@ -119,7 +119,33 @@ impl Template {
             step /= 2;
         }
         let [x, y, a, b] = best;
-        let score = (100. * (-err / 5800.).exp()).clamp(0., 100.);
+        let left = x * w / pw;
+        let top = y * h / ph;
+        let candidate = im
+            .crop_imm(left, top, (x + a) * w / pw - left, (y + b) * h / ph - top)
+            .resize_exact(16, 16, FilterType::Triangle)
+            .to_rgb8();
+        let smoothed = self.diff(&candidate, [0, 0, 16, 16], 1, f32::MAX);
+        let mut dot = 0f32;
+        let mut energy = 0f32;
+        let luma = |pic: &RgbImage, x, y| {
+            let p = pic.get_pixel(x, y);
+            (p[0] as f32 + 2. * p[1] as f32 + p[2] as f32) * 0.25
+        };
+        for y in 1..15 {
+            for x in 1..15 {
+                for (dx, dy) in [(1, 0), (0, 1)] {
+                    let delta =
+                        |pic: &RgbImage| luma(pic, x + dx, y + dy) - luma(pic, x - dx, y - dy);
+                    let a = delta(&self.thumb);
+                    let b = delta(&candidate);
+                    energy += a * a + b * b;
+                    dot += a * b;
+                }
+            }
+        }
+        let structure = ((2. * dot + 9800.) / (energy + 9800.)).clamp(0., 1.);
+        let score = (100. * (-smoothed / 5800.).exp() * (0.65 + 0.35 * structure)).clamp(0., 100.);
         (
             (score * 100.).round() / 100.,
             [x * w / pw, y * h / ph, (x + a) * w / pw, (y + b) * h / ph],
@@ -129,6 +155,19 @@ impl Template {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rejects_same_palette_with_different_structure() {
+        let a = RgbImage::from_fn(64, 64, |x, _| {
+            image::Rgb([if x < 32 { 115 } else { 145 }; 3])
+        });
+        let b = RgbImage::from_fn(64, 64, |_, y| {
+            image::Rgb([if y < 32 { 115 } else { 145 }; 3])
+        });
+        let im = DynamicImage::ImageRgb8(a);
+        let t = Template::new(&im);
+        assert!(t.score(&im).0 >= 99.);
+        assert!(t.score(&DynamicImage::ImageRgb8(b)).0 < 90.);
+    }
     #[test]
     fn exact_and_unrelated() {
         let a = DynamicImage::new_rgb8(48, 48);

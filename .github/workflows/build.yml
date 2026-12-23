@@ -16,7 +16,7 @@ jobs:
             variant: linux-server
           - os: ubuntu-24.04
             variant: linux-desktop
-          - os: macos-latest
+          - os: macos-15
             variant: macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
