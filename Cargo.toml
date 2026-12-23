@@ -1,0 +1,37 @@
+[package]
+name = "sift"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+
+[features]
+default = []
+desktop = ["dep:wry", "dep:tao"]
+
+[dependencies]
+httpdate = '1'
+anyhow = "1"
+serde_json = "1"
+tiny_http = "0.12"
+ureq = { version = "2.12", features = ["native-certs"] }
+url = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg","png","gif","webp","bmp","tiff","ico"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+scraper = "0.22"
+sha2 = "0.10"
+fs2 = "0.4"
+zip = { version = "2", default-features = false }
+wry = { version = "0.53", optional = true }
+tao = { version = "0.34", optional = true }
+robotstxt = "0.3"
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
+
+[profile.dev]
+debug = 0
+[profile.release]
+strip = true
+opt-level = 2
+
+

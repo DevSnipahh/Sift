@@ -57,3 +57,46 @@ aside,.workspace,.progress,dialog{border-radius:22px}
 #storage a{overflow-wrap:anywhere;color:var(--accent)}
 @media(max-width:1230px){header nav{order:10;flex-basis:100%;justify-content:center}header .head-tools{margin-left:auto}header{position:relative}main{margin-top:0}}
 @media(max-width:740px){#stage{display:flex;flex-direction:column}#stage .canvas{padding:10px;min-height:300px}#hero{height:40vh}.film{order:1}.inspector{order:2}header nav button:is(.tab,#matches){padding:0 9px;font-size:13px}#meter{width:56px}header #searches{max-width:100%}.pill{gap:9px}.match-mode main{padding:0 8px}.film .row{font-size:12px}}
+
+:root{--surface:#19191c;--raised:#29292e;--well:#111114;--border:#303035;--accent:#65b5ff;--header:76px}
+body{font-size:14px;letter-spacing:-.012em}
+header{background:#000e;backdrop-filter:blur(24px) saturate(145%)}
+header nav{height:auto}
+header nav button:disabled{opacity:.42}
+body .workspace{padding-inline:0;min-width:0}
+body:not(.match-mode) main{gap:16px;padding:0 16px 16px;align-items:start}
+body aside{background:var(--surface);border:0;position:sticky;top:var(--header);overflow:hidden}
+body #setup{position:relative;top:0;padding:20px;max-height:calc(100dvh - var(--header) - 16px)}
+body .progress,body .panel,body .empty{background:var(--surface);border:0;border-radius:22px;padding:20px;margin:0 0 14px}
+body .empty{min-height:calc(100dvh - var(--header) - 20px)}
+body .tools{padding:0 0 14px;margin:0}
+body .grid{gap:14px}
+body button.card{background:#242427;border-radius:16px;overflow:hidden;padding:0 0 12px;border:1px solid #ffffff0b}
+body .card img{border-radius:0;width:100%;object-fit:cover}
+body .card .row,body .card .truncate{margin-inline:11px}
+body .card .truncate{display:block;color:#a6a6af;font-size:12px}
+body .card strong{color:#f5f5f7}
+body .card:hover{border-color:var(--accent);filter:none}
+body .progress-head{gap:12px}
+body .drop,body .switch,body .metric,body .urlbox,body input:not([type=checkbox]),body select{border-radius:13px}
+body button.primary,body .button.primary{background:#0071e3;color:#fff}
+body button.primary:not(:disabled):hover,body .button.primary:hover{background:#087df2}
+body #pages .network{background:radial-gradient(ellipse at 38% 36%,#15142b,#090a13 58%,#07080f);border:1px solid #39364e;border-radius:18px;--map-panel:#181928e8}
+.fs-map .map-buttons .depth-switch{width:44px;background:#325aff;color:#fff;font-weight:650}
+body .fs-map button{border-radius:24px;min-height:32px}
+body .fs-map .map-legend{flex-wrap:wrap}
+body #prefs,body dialog{background:#1c1c1e;border:1px solid #424247;border-radius:24px}
+@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soften{from{opacity:.1}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  :is(header,aside,.panel,.empty,dialog[open],.progress,.popup,.target,.facts,.film,.canvas,.metric,.card,.tools,.search-item,#search-list,#toast,#strip button,details[open]>*:not(summary)){animation:reveal .24s cubic-bezier(.2,.8,.2,1) both}
+  :is(button,.button,a,nav,input,select,.card,.search-item,summary,.switch,.map-buttons){transition:background-color .18s,color .18s,filter .18s,box-shadow .2s,scale .16s,border-color .2s}
+  button:not(:disabled):active,.button:active{scale:.97}
+  .card img,#hero,#target,.search-thumb img{animation:soften .25s ease;transition:scale .32s ease,opacity .2s}
+  .card:hover img{scale:1.025}
+  dialog::backdrop{animation:soften .2s ease}
+  #progress-meter{transition:width .34s cubic-bezier(.25,.84,.32,1)}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:1230px){body aside{top:12px}body #setup{max-height:calc(100dvh - 26px)}}
+@media(max-width:850px){body:not(.match-mode) main{display:block;padding:0 10px 12px}body aside{position:relative;top:0;margin-bottom:12px}body #setup{max-height:none}body .panel,body .progress{padding:14px}header{gap:8px}header nav{max-width:100%;overflow-x:auto}.fs-map .map-legend{display:none}}

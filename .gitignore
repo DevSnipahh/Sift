@@ -14,3 +14,10 @@ preferences.json
 reference.png
 query.png
 *.thumb
+
+/target/
+*.db
+*.db-wal
+*.db-shm
+.sift-lock
+.port

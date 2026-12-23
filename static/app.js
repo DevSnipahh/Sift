@@ -206,7 +206,7 @@ $('new-search').onclick=async()=>{
 };
 $('url').oninput=updateSearchSummary;
 
-const partialSetup=['url','max-pages','max-images','workers','delay','sitemap','external','extra-parser','originals'];
+const partialSetup=['url','max-pages','max-images','workers','delay','sitemap','external','originals'];
 window.addEventListener('pagehide',()=>{
   if(!workspace)return;
   try{
@@ -372,7 +372,6 @@ function restoreSettings(state){
   }
   $('sitemap').checked=state.use_sitemap??true;
   $('external').checked=state.external_images??false;
-  $('extra-parser').checked=state.use_extra_parser??true;
   $('originals').checked=state.originals??false;
 }
 function speedPanel(open,returnFocus=false){
@@ -416,7 +415,7 @@ $('setup').onsubmit=async e=>{
   try {
     const result=await action('start',{url:$('url').value, max_pages:whole?0:+$('max-pages').value,
       max_images:whole?0:+$('max-images').value, external:$('external').checked,
-      sitemap:$('sitemap').checked,use_extra_parser:$('extra-parser').checked,
+      sitemap:$('sitemap').checked,
       originals:$('originals').checked,...speedValues()});
     $('url').value=result.url;
     pageFilter=''; offsets.photos=offsets.pages=0;
@@ -448,7 +447,7 @@ $('clear').onclick=async()=>{
   if(confirm(workspace?'Permanently delete this search’s images, site map and saved progress? Other searches will be kept.':
       'Clear the current site map and all temporary photos?')){
     await action('clear');
-    if(workspace){location.replace(workspacePath(workspace));return;}
+    if(workspace){location.replace('/');return;}
     pageFilter='';tab='photos';await poll(true);
   }
 };
@@ -458,7 +457,7 @@ function switchTab(name,state=job){
   if(location.hash!==hash) history.replaceState(null,'',hash);
   render(state,true);
 }
-window.addEventListener('hashchange',()=>switchTab(tabFromURL()));
+window.addEventListener('hashchange',()=>{tab=tabFromURL();render(job,true)});
 document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
 function openPage(url) {
   pageFilter=url;
@@ -555,7 +554,7 @@ function render(state,force=false){
 function pager(kind,total,step){
   const offset=offsets[kind], prev=make('button','Previous'),next=make('button','Next');
   prev.disabled=offset===0;next.disabled=offset+step>=total;
-  function move(delta){offsets[kind]+=delta;list();document.querySelector('.bar').scrollIntoView({block:'start'});}
+  function move(delta){offsets[kind]+=delta;list();$(kind).scrollIntoView({block:'start'});}
   prev.onclick=()=>move(-step); next.onclick=()=>move(step);
   const caption=make('span',fmt(offset+1)+'–'+fmt(Math.min(total,offset+step))+' of '+fmt(total));
   $(kind+'-pager').replaceChildren(...(total>step?[prev,caption,next]:total?[caption]:[]));

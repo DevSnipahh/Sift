@@ -1,6 +1,7 @@
 (()=>{
-let matches=!location.hash||location.hash==='#matches', items=[], selected, signature=''
+let matches=location.hash==='#matches', items=[], selected, signature=''
 const nav=document.querySelector('nav')
+window.addEventListener('hashchange',()=>{matches=location.hash==='#matches';render(job,true)})
 $('searches').after(nav)
 nav.after($('menu'))
 nav.addEventListener('click',e=>{matches=!!e.target.closest('#matches')},true)
@@ -17,7 +18,9 @@ $('change').onclick=()=>document.querySelector('[data-tab=photos]').click()
 $('hero').onclick=()=>inspect(Number($('hero').dataset.id))
 $('next-photo').onclick=()=>select((items.findIndex(i=>i.id==$('hero').dataset.id)+1)%items.length,true)
 window.siftUpdate=(s,t)=>{
-  const active=matches&&t==='photos'&&!!s.photos
+  if(t!=='photos')matches=false
+  const active=matches&&t==='photos'&&!!s.photos&&!!s.matched
+  $("matches").disabled=!s.matched||!s.photos
   document.body.classList.toggle('match-mode',active)
   $('matches').classList.toggle('chosen',active)
   show('stage',active)
@@ -49,6 +52,7 @@ function select(index,pin){
   if(pin)$('strip').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
 }
 window.siftItems=data=>{
+  if(!matches||!job.matched)return
   items=data.items
   const key=job.key+JSON.stringify(items.map(i=>[i.id,i.score]))
   text('rank',fmt(data.total)+' photos')
@@ -93,10 +97,10 @@ $('options').onclick=async()=>{
       $('measure').disabled=true
       text('measured','Measuring saved files…')
       try{
-        const {sizes,partial}=await request('storage',{})
+        const {sizes,partial,database}=await request('storage',{})
         const rows=items.map(x=>({...x,bytes:sizes[x.id]??x.bytes}))
         renderStorage(rows)
-        text('measured',bytes(sum(rows))+' in saved searches'+(partial?' · Some files were unavailable.':' including previews and databases.'))
+        text('measured',bytes(sum(rows)+(database||0))+' in saved searches'+(partial?' · Some files were unavailable.':' including previews and databases.'))
       }catch(e){text('measured',e.message)}
       finally{$('measure').disabled=false}
     }

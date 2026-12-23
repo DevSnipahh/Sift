@@ -1,0 +1,19 @@
+[Unit]
+Description=Sift photo search
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=sift
+WorkingDirectory=/var/lib/sift
+ExecStart=/usr/local/bin/sift --server --port 8766 --data-dir /var/lib/sift
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

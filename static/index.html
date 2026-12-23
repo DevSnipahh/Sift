@@ -21,7 +21,7 @@
       <span class="search-thumb" id="search-thumb"><i data-icon="search"></i></span>
       <span class="search-caption">
         <strong id="search-title">Searches</strong>
-        <span class="search-stats" id="search-status">Saved on this computer</span>
+        <span class="search-stats" id="search-status">Saved in your library</span>
       </span>
       <i data-icon="chev"></i>
     </button>
@@ -29,11 +29,11 @@
     <section id="search-list" hidden aria-label="Saved searches">
       <div class="row"><h2>Searches <span id="search-count"></span></h2><span id="active-count"></span></div>
       <div id="search-items"></div>
-      <small><i data-icon="lock"></i><span id="save-path">Saved on this computer</span></small>
+      <small><i data-icon="lock"></i><span id="save-path">Saved in your library</span></small>
     </section>
   </div>
   <a hidden id="open-searches" class="button" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">Open searches<i data-icon="external"></i></a>
-  <div class="head-tools"><button id="options">Settings</button><span class="local"><i data-icon="lock"></i> Runs on this computer</span>
+  <div class="head-tools"><button id="options">Settings</button><span class="local"><i data-icon="lock"></i> Local library</span>
     <button class="flat" id="browser-mode" title="Pair the browser extension" hidden><i data-icon="globe"></i>Browser</button>
     <button class="flat" id="help"><i data-icon="help"></i> Help</button>
     <button class="flat square" id="quit" aria-label="Shut down app" title="Shut down app"><i data-icon="power"></i></button>
@@ -44,13 +44,13 @@
     <form id="setup">
       <fieldset id="inputs">
         <div class="row"><h2>Reference image</h2><button class="flat" type="button" id="paste"><i data-icon="paste"></i> Paste</button></div>
-        <input hidden type="file" id="file" accept="image/*,.heic,.heif,.jxl,.avif,.jp2,.tif,.tiff,.svgz">
+        <input hidden type="file" id="file" accept=".png,.jpeg,.jpg,.gif,.webp,.tif,.tiff,.bmp,.ico">
         <button type="button" id="choose" class="drop">
           <span id="empty-photo"><i data-icon="photo"></i><strong>Choose an image</strong><small>or drop a picture here</small></span>
           <span hidden id="loaded-photo"><span class="frame"><img alt="Reference" id="reference"><span class="region" id="highlight" hidden></span></span></span>
         </button>
         <div id="tools" hidden>
-          <button type="button" id="face"><i data-icon="face"></i>Find face</button>
+          <button type="button" hidden id="face"><i data-icon="face"></i>Find face</button>
           <button type="button" id="crop"><i data-icon="crop"></i>Crop</button>
           <button type="button" id="remove" class="square" title="Remove image" aria-label="Remove image"><i data-icon="clear"></i></button>
         </div>
@@ -72,12 +72,11 @@
           <summary>Scan options <i data-icon="chev"></i></summary>
           <label class="check"><input id="sitemap" type="checkbox" checked>Include the site's sitemap</label>
           <label class="check"><input id="external" type="checkbox">Include off-site image hosts</label>
-          <label class="check" title="Combine Beautiful Soup with the built-in HTML parser"><input id="extra-parser" type="checkbox" checked>Also parse with Beautiful Soup</label>
           <label class="check"><input id="originals" type="checkbox" aria-describedby="size-hint">Largest size only</label>
           <small id="size-hint">On each page, prefer the original for each filename and format. Otherwise, keep the largest copy.</small>
           <div class="split" id="speed-fields">
-            <label>Parallel downloads<input type="number" id="workers" min="1" max="8" value="5" required></label>
-            <label>Request interval (s)<input type="number" id="delay" min="0.1" max="30" step="0.01" value="0.12" required></label>
+            <label>Parallel downloads<input type="number" id="workers" min="1" max="8" value="4" required></label>
+            <label>Request interval (s)<input type="number" id="delay" min="0.1" max="30" step="0.01" value="0.2" required></label>
           </div>
           <small>The interval applies across all downloads.</small>
         </details>
@@ -94,8 +93,9 @@
   </aside>
   <section class="workspace">
     <div class="bar">
-      <nav aria-label="Scan views"><button id="matches">Matches</button>
+      <nav aria-label="Scan views">
         <button class="tab active" data-tab="photos"><i data-icon="photo"></i>All photos <b id="photo-count" hidden></b></button>
+        <button id="matches">Matches</button>
         <button class="tab" data-tab="pages"><i data-icon="map"></i>Site map <b id="page-count" hidden></b></button>
         <button class="tab" data-tab="activity"><i data-icon="log"></i>Activity</button>
       </nav>
@@ -274,13 +274,13 @@
     <p>To delete a search, open the selector and choose the trash icon beside it. Use Stop first if a scan is running or paused in memory. Deleting the last search opens a blank one.</p>
     <p>Sift saves searches on your computer. Pause a scan or shut down the app, then reopen the search and choose Resume to continue. Closing a browser tab leaves the local app running.</p>
   </section>
-  <h3>Choose a reference</h3><p>Drop a result tile, paste a screenshot, or choose a file. Try the full tile first. The search also checks its center. Use Find face or Crop to exclude distracting details. The picture stays on this computer.</p>
+  <h3>Choose a reference</h3><p>Drop a result tile, paste a screenshot, or choose a file. Try the full tile first. Use Crop to exclude distracting details. Sift stores the reference on the machine running the search.</p>
   <h3>Map a website</h3><p>Whole site follows public links and declared sitemaps on the same host, including its www alias. JavaScript-only content, private areas, blocked URLs and some formats may be missed. Scan only sites you have permission to access.</p>
   <h3>Track progress</h3><p>Images left counts pending image URLs. Each URL can yield a saved file, a duplicate or a failed request. The estimate uses the recent pace and can grow as new pages reveal more images. The finish time uses your computer’s local time. Click the current page URL to see its images.</p>
-  <h3>Explore the site map</h3><p>Drag the graph to pan, zoom in to see labels or search for a page. Select a node to explore its neighbors and open the pictures found on that page. Some connections are hidden in the overview to keep the graph readable.</p>
+  <h3>Explore the site map</h3><p>Choose 3D and drag to orbit. Hold Shift to pan in 3D. In 2D drag to pan, zoom in to see labels or search for a page. Select a node to explore its neighbors and open the pictures found on that page. Some connections are hidden in the overview to keep the graph readable.</p>
   <p>Large sites can take hours and use gigabytes. Set limits for a quick test. Pause preserves the queue. Stop ends the scan and keeps partial results for export.</p>
-  <h3>Adjust download speed</h3><p>Open Scan options before starting or choose Speed during a scan. The default allows five downloads at once and starts a request every 0.12 seconds at most. A site may require longer waits. If requests fail, reduce parallel downloads or increase the interval.</p>
-  <p>By default, Sift uses both its built-in parser and Beautiful Soup and collects all available sizes. Largest size only groups resized copies on each page by filename and format. It picks the original when available, otherwise the largest copy in each group. It recognizes size suffixes such as <code>-800x600.jpg</code>.</p>
+  <h3>Adjust download speed</h3><p>Open Scan options before starting or choose Speed during a scan. The default allows four downloads at once with a 0.2 second interval. A site may require longer waits. If requests fail, reduce parallel downloads or increase the interval.</p>
+  <p>Sift checks image attributes, lazy loading, background styles and responsive image sizes. Largest size only groups resized copies on each page by filename and format. It picks the original when available, otherwise the largest copy in each group. It recognizes size suffixes such as <code>-800x600.jpg</code>.</p>
   <h3>Check the results</h3><p>Open a card to compare its closest detail and view the source pages. Scores rank possible copies of the same photograph. They cannot establish someone’s identity. Group sizes hides common resized copies in the gallery. Exports include every distinct downloaded image.</p>
   <p id="temporary-guide">Results are temporary. Export before starting a new scan or shutting down. Closing the browser tab leaves the local server running. Use the power button to quit.</p>
 </dialog>
