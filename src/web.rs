@@ -170,11 +170,13 @@ impl Client {
                 same(site, &u) || (kind == 1 && external) || (landing && u.scheme() == "https"),
                 "Outside site"
             );
-            let policy = self.rules(&u)?;
-            ensure!(
-                DefaultMatcher::default().one_agent_allowed_by_robots(&policy, "Sift", u.as_str()),
-                "Blocked by robots.txt"
-            );
+            if kind != 1 {
+                let policy = self.rules(&u)?;
+                ensure!(
+                    DefaultMatcher::default().one_agent_allowed_by_robots(&policy, "Sift", u.as_str()),
+                    "Blocked by robots.txt"
+                );
+            }
             let r = self.request(&u)?;
             if (300..400).contains(&r.status()) {
                 u = parse(
