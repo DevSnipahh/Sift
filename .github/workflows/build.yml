@@ -16,8 +16,10 @@ jobs:
             variant: linux-server
           - os: ubuntu-24.04
             variant: linux-desktop
-          - os: macos-15
+          - os: macos-latest
             variant: macos-arm64
+          - os: macos-15-intel
+            variant: macos-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +41,8 @@ jobs:
           cargo build --release --locked $features
           mkdir package
           cp LICENSE package/
-          if [ "$VARIANT" = macos-arm64 ]; then
+          python3 tools/notices.py "$VARIANT" package/Sift-notices.txt
+          if [[ "$VARIANT" == macos-* ]]; then
             mkdir -p package/Sift.app/Contents/MacOS package/Sift.app/Contents/Resources
             cp target/release/sift package/Sift.app/Contents/MacOS/
             cp packaging/Info.plist package/Sift.app/Contents/

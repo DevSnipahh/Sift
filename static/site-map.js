@@ -160,7 +160,7 @@
           if(n===2){p.x=(p.i-.5)*.8;p.y=0;}
           p.group=group[p.i];
           p.color=group[p.i]%palette.length;
-          if(n<40)p.color=p.i===0?3:p.images===0?1:p.degree>=4?2:0;
+          if(n<40)p.color=p.i===0?3:(p.i*5+p.images)%palette.length;
         }
         this.selected=index.get(focus)??-1;
         this.active=index.get(this.current)??-1;

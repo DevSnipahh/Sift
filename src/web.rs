@@ -240,14 +240,65 @@ pub fn family(url: &str) -> String {
     }
     url.to_string()
 }
-pub fn discover(base: &Url, bytes: &[u8], _kind: i32, external: bool, originals: bool) -> Discovery {
+pub fn discover(base: &Url, bytes: &[u8], kind: i32, external: bool, originals: bool) -> Discovery {
     let mut out = Discovery::default();
     let text = String::from_utf8_lossy(bytes);
+    if kind == 2 && text.trim_start().starts_with('[') {
+        if let Ok(items) = serde_json::from_slice::<Vec<V>>(bytes) {
+            for item in &items {
+                let mut images = vec![string(item, "source_url")];
+                if !originals {
+                    if let Some(sizes) = item.pointer("/media_details/sizes").and_then(V::as_object)
+                    {
+                        images.extend(sizes.values().map(|x| string(x, "source_url")));
+                    }
+                }
+                for address in images {
+                    if let Ok(u) = parse(address) {
+                        if external || same(base, &u) {
+                            out.images.insert(u.to_string());
+                        }
+                    }
+                }
+            }
+            if items.len() == 100 {
+                let page = base
+                    .query_pairs()
+                    .find(|(k, _)| k == "page")
+                    .and_then(|(_, v)| v.parse::<usize>().ok())
+                    .unwrap_or(1);
+                if page < 1000 {
+                    let mut next = base.clone();
+                    next.set_query(Some(&format!(
+                        "per_page=100&page={}&_fields=source_url,media_details",
+                        page + 1
+                    )));
+                    out.maps.insert(next.to_string());
+                }
+            }
+        }
+        return out;
+    }
     let doc = Html::parse_document(&text);
     let selector = Selector::parse(
         "a[href],img,source,video,meta,link,loc,[style],[data-bg],[data-src],[data-original]",
     )
     .unwrap();
+    if kind == 0 && base.path() == "/" {
+        for node in doc.select(&Selector::parse("link[rel]").unwrap()) {
+            if node.value().attr("rel") == Some("https://api.w.org/") {
+                if let Some(api) = node.value().attr("href").and_then(|h| base.join(h).ok()) {
+                    if same(base, &api) && api.path().ends_with("/wp-json/") {
+                        if let Ok(url) = api.join(
+                            "wp/v2/media?per_page=100&page=1&_fields=source_url,media_details",
+                        ) {
+                            out.maps.insert(url.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
     let mut push = |s: &str, t: i32| {
         let s = s.trim().trim_matches(['\'', '"']);
         if s.is_empty() || s.starts_with('#') {

@@ -507,7 +507,7 @@ function render(state,force=false){
   show('controls',running||resume);show('stop',running);
   show('start',!running&&(!workspace||fresh));
   const scanning=(running||resume) && state.phase!=='review' && !state.review;
-  show('speed-control',scanning);
+  show('speed-control',scanning&&state.phase!=='found');
   if(!scanning && !$('speed-options').hidden) speedPanel(false);
   if(newJob || scanning){
     $('workers').value=state.workers??5;
@@ -525,7 +525,7 @@ function render(state,force=false){
   $('pause').replaceChildren(icon(state.paused||resume?'play':'pause'),state.phase==='found'?'Extend search':state.paused||resume?'Resume':'Pause');
   const noTargets=state.phase==='complete' && state.pages===1 && !state.photos && !state.requests;
   show('new-address',workspace && !running && !state.photos && (resume||noTargets) && $('browser-mode').hidden===false);
-  show('saved-progress',resume||noTargets||state.cooling_down);
+  show('saved-progress',(resume&&state.phase!=='found')||noTargets||state.cooling_down);
   if(state.cooling_down){
     const seconds=Math.max(0,Number(state.retry_seconds)||0);
     const wait=Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';

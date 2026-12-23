@@ -1,7 +1,7 @@
 #ifndef Payload
 #define Payload "..\dist"
 #endif
-#define Version "1.1.0"
+#define Version "2.0.0"
 [Setup]
 AppId={{BB036FF9-F43B-44EB-9B22-0BF4E6952352}
 AppName=Sift
@@ -47,4 +47,4 @@ Filename: "{app}\Sift.exe"; Description: "Open Sift"; Flags: nowait postinstall 
 
 [Messages]
 ConfirmUninstall=Remove Sift and its program files?%n%nSaved searches, pictures and preferences will stay on this computer.
-FinishedLabel=Setup has installed Sift. Existing searches stay in the local library. Close the previous version with its power button before opening Sift.
+FinishedLabel=Setup has installed Sift. Sift 2 uses a separate library. To bring over older searches, close the previous version and follow the import steps in the user guide.

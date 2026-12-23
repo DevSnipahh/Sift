@@ -66,6 +66,10 @@ impl Template {
         let (pw, ph) = pic.dimensions();
         let mut best = [0, 0, pw, ph];
         let mut err = self.diff(&pic, best, 1, f32::MAX);
+        if ((pw as f32 / ph as f32) / self.ratio - 1.).abs() < 0.08 {
+            let full = im.resize_exact(16, 16, FilterType::Triangle).to_rgb8();
+            err = err.min(self.diff(&full, [0, 0, 16, 16], 1, err));
+        }
         let mut size = (ph as f32).min(pw as f32 / self.ratio);
         while size >= 16. && err > 1.0 {
             let b = (size as u32).clamp(1, ph);

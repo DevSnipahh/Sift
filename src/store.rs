@@ -78,7 +78,7 @@ pub fn get(db: &Connection, id: &str) -> Result<V> {
 pub fn save(db: &Connection, v: &V) -> Result<()> {
     ensure!(
         db.execute(
-            "UPDATE searches SET meta=? WHERE id=?",
+            "UPDATE searches SET meta=CASE WHEN json_extract(meta,'$.running')=1 AND json_extract(meta,'$.workers') IS NOT NULL THEN json_set(?1,'$.workers',json_extract(meta,'$.workers'),'$.delay',json_extract(meta,'$.delay')) ELSE ?1 END WHERE id=?2",
             params![v.to_string(), string(v, "id")]
         )? == 1,
         "Unknown search"

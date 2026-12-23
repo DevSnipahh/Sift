@@ -180,6 +180,8 @@ fn crawl(app: &App, id: &str, control: &Control) -> Result<()> {
         };
         if limit == 0 {
             v["reason"] = json!("Image limit reached.");
+            v["image_total"] = v["image_done"].clone();
+            v["image_remaining"] = json!(0);
             store::phase(&mut v, "complete");
             break;
         }

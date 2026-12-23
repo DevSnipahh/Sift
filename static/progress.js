@@ -209,7 +209,7 @@ class ScanMonitor {
       review:'Comparing images',complete:s.reason?'Limit reached':'Complete',stopped:'Stopped',failed:'Scan ended'};
     text('phase',s.phase==='found'?'Found':empty?'No images discovered':s.paused||s.resumable&&!s.running?'Paused':s.cooling_down?'Waiting to retry':s.checking_hosts?'Checking off-site images':phase[s.phase]||'Starting scan');
     const redirects=(s.page_redirects||0)+(s.page_merged||0),failed=s.page_failed||0;
-    const checked=(s.attempts||0)+(s.page_merged||0);
+    const checked=Math.max(s.attempts||0,(s.pages||0)+failed+(s.page_merged||0));
     const found=s.mapping_done&&!s.limit_pages&&!s.limit_images&&!review&&checked?checked:Math.max(checked,s.discovered||0);
     const left=Math.max(0,found-checked);
     const detailed=Number.isFinite(s.page_merged)&&Boolean(workspace);
@@ -241,6 +241,9 @@ class ScanMonitor {
       s.running?(remaining===0&&s.mapping_done?'Finishing':'Measuring'):'-');
     text('eta-note',hasETA?this.clock(eta):s.paused?'Resumes with scan':
       s.running?'Waiting for activity':s.phase==='complete'?'Scan finished':'Scan ended');
+    if(s.phase==='found'){
+      text('eta-number','Found');text('eta-note','Review the match');
+    }
     if(s.cooling_down){
       text('eta-number','Waiting');
       text('eta-note','Retry '+this.clock(s.retry_seconds||0).toLowerCase());
@@ -260,7 +263,7 @@ class ScanMonitor {
       (provisional?' so far':''):fmt(s.requests||0)+' URLs requested');
     $('queue-text').title=s.estimated_queue?'Estimated from the mapped links and live request count. Redirects and retries can change the total.':
       'Includes duplicate and failed image requests. Saved images are counted separately.';
-    $('progress').classList.toggle('is-paused',Boolean(s.paused||empty||s.cooling_down));
+    $('progress').classList.toggle('is-paused',Boolean(s.phase!=='found'&&(s.paused||empty||s.cooling_down)));
     if(!s.running) this.current='';
     return this.current;
   }

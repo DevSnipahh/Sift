@@ -70,9 +70,10 @@ body #setup{position:relative;top:0;padding:20px;max-height:calc(100dvh - var(--
 body .progress,body .panel,body .empty{background:var(--surface);border:0;border-radius:22px;padding:20px;margin:0 0 14px}
 body .empty{min-height:calc(100dvh - var(--header) - 20px)}
 body .tools{padding:0 0 14px;margin:0}
+body #progress{padding:18px 20px;border:0}
 body .grid{gap:14px}
 body button.card{background:#242427;border-radius:16px;overflow:hidden;padding:0 0 12px;border:1px solid #ffffff0b}
-body .card img{border-radius:0;width:100%;object-fit:cover}
+body .card img{border-radius:0;width:100%;object-fit:contain}
 body .card .row,body .card .truncate{margin-inline:11px}
 body .card .truncate{display:block;color:#a6a6af;font-size:12px}
 body .card strong{color:#f5f5f7}
@@ -100,3 +101,9 @@ body #prefs,body dialog{background:#1c1c1e;border:1px solid #424247;border-radiu
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:1230px){body aside{top:12px}body #setup{max-height:calc(100dvh - 26px)}}
 @media(max-width:850px){body:not(.match-mode) main{display:block;padding:0 10px 12px}body aside{position:relative;top:0;margin-bottom:12px}body #setup{max-height:none}body .panel,body .progress{padding:14px}header{gap:8px}header nav{max-width:100%;overflow-x:auto}.fs-map .map-legend{display:none}}
+
+body #progress:not(.is-paused) #dot{background:#65b5ff}
+body .card img{object-fit:contain}
+body .card .row{flex-wrap:wrap;gap:4px}
+body .card .row span{font-size:12px}
+body .brand img{display:block}

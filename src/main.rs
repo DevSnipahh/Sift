@@ -23,6 +23,7 @@ mod compare;
 #[cfg(feature = "desktop")]
 mod desktop;
 mod export;
+mod import;
 mod scan;
 mod store;
 mod web;
@@ -71,10 +72,10 @@ fn main() -> Result<()> {
         return Ok(());
     }
     if flag("--help") {
-        println!("sift [--server] [--port 8766] [--data-dir PATH]");
+        println!("sift [--server] [--port 8766] [--data-dir PATH] [--import-v1 PATH]");
         return Ok(());
     }
-    let root = root()?;
+    let root = std::path::absolute(root()?)?;
     fs::create_dir_all(&root)?;
     let guard = fs::OpenOptions::new()
         .create(true)
@@ -83,6 +84,9 @@ fn main() -> Result<()> {
         .open(root.join(".sift-lock"))?;
     fs2::FileExt::try_lock_exclusive(&guard).context("This library is already open")?;
     store::init(&root)?;
+    if let Some(source) = arg("--import-v1") {
+        return import::run(&root, Path::new(&source));
+    }
     let port = arg("--port").unwrap_or("8766".into()).parse::<u16>()?;
     let server = Server::http(("127.0.0.1", port))
         .or_else(|e| {
@@ -381,3 +385,6 @@ fn static_asset(path: &str) -> Result<Reply> {
     };
     Ok(data(b.to_vec(), mime))
 }
+
+#[cfg(test)]
+mod tests;
